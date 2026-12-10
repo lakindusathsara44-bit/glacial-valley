@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import * as SH from './shaders.js?v=9';
+import { createApokolipsNavigation } from './navigation.js?v=1';
 import { makeTreeGeometry, ARCHETYPES } from './trees.js?v=7';
 
 // ── Config ───────────────────────────────────────────────────────────────────
@@ -1155,6 +1156,7 @@ async function init(){
   // ── player: walk the heightfield, gravity, jump ───────────────────────────
   const EYE = 1.62;
   const player = { x: CAM.x, z: CAM.z, y: CAM.y + 0.2, vy: 0, grounded: false };
+  const apokolipsNavigation = createApokolipsNavigation({ THREE, scene, camera, fine, player });
   function groundAt(x, z){
     if (Math.abs(x - fine.cx) < fine.half - 3 && Math.abs(z - fine.cz) < fine.half - 3) return fine.sample(x, z);
     return coarse.sample(x, z);
@@ -1323,6 +1325,7 @@ async function init(){
     camera.position.set(player.x, player.y + bobY, player.z);
     fwd.set(Math.cos(yaw)*Math.cos(pitch), Math.sin(pitch), Math.sin(yaw)*Math.cos(pitch));
     camera.lookAt(camera.position.x + fwd.x, camera.position.y + fwd.y, camera.position.z + fwd.z);
+    apokolipsNavigation.update();
     moteCenterU.value.set(player.x, Math.max(player.y, 3.0), player.z);
 
     // adaptive exposure: stop down toward the sun, open up at night
